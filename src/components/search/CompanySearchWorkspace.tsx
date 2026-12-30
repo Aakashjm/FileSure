@@ -50,7 +50,8 @@ export function CompanySearchWorkspace({
     retryLastRequest,
   } = useSearchUrlState({ initialState, initialResponse });
 
-  const { selectedResult, openPanel, closePanel } = useCompanyDetailsPanel();
+  const { selectedResult, lastSelectedCompanyNumber, openPanel, closePanel } =
+    useCompanyDetailsPanel();
   const comparison = useComparison();
   const recent = useRecentSearches();
   const pinned = usePinnedCompanies();
@@ -350,6 +351,9 @@ export function CompanySearchWorkspace({
                     key={item.company.company_number}
                     result={item}
                     searchQuery={response.originalQuery}
+                    isSelected={
+                      lastSelectedCompanyNumber === item.company.company_number
+                    }
                     isCompared={comparison.isSelected(item.company.company_number)}
                     compareDisabled={comparison.isFull}
                     isPinned={pinned.isPinned(item.company.company_number)}

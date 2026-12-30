@@ -45,16 +45,25 @@ const PAID_UP_CAPITAL_TOOLTIP_TEXT =
 function PaidUpCapitalRow({ amount }: { amount: number }) {
   const tooltipId = useId();
   const [isTooltipOpen, setIsTooltipOpen] = useState(false);
+  const rowRef = useRef<HTMLDivElement | null>(null);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (isTooltipOpen && tooltipRef.current) {
-      tooltipRef.current.scrollIntoView({ block: "nearest" });
+    if (!isTooltipOpen || !tooltipRef.current) return;
+    const scrollIntoView = () => {
+      tooltipRef.current?.scrollIntoView({ block: "nearest" });
+    };
+    // Defer scrolling while a pointer press is active on the trigger so the
+    // button does not shift between mousedown and mouseup and drop the click.
+    if (rowRef.current?.querySelector("button:active")) {
+      window.addEventListener("pointerup", scrollIntoView, { once: true });
+      return () => window.removeEventListener("pointerup", scrollIntoView);
     }
+    scrollIntoView();
   }, [isTooltipOpen]);
 
   return (
-    <div className="px-4 py-3">
+    <div ref={rowRef} className="px-4 py-3">
       <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
         <span>Paid-up capital</span>
         <Tooltip
@@ -87,8 +96,8 @@ function PaidUpCapitalRow({ amount }: { amount: number }) {
 }
 
 /**
- * Accessible slide-over dialog displaying full company record details.
- * - Moves focus into the panel on open
+ * Accessible centered modal dialog displaying full company record details.
+ * - Moves focus into the modal on open
  * - Traps Tab / Shift+Tab focus while open
  * - Closes on Escape or backdrop click (deferring to open nested tooltips)
  * - Leaves search, filters, sort order, URL, and scroll position untouched
@@ -161,11 +170,11 @@ export function CompanyDetailsPanel({
 
   return (
     <>
-      <div className="no-print fixed inset-0 z-50 flex justify-end">
+      <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
         <div
           aria-hidden="true"
           onClick={onClose}
-          className="fixed inset-0 bg-slate-900/35"
+          className="fixed inset-0 bg-slate-900/45"
         />
 
         <div
@@ -174,9 +183,9 @@ export function CompanyDetailsPanel({
           aria-modal="true"
           aria-labelledby={titleId}
           aria-describedby={descriptionId}
-          className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-slate-200 bg-white shadow-xl"
+          className="relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
         >
-          <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+          <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className={getStatusStyles(company.status)}>
@@ -213,7 +222,7 @@ export function CompanyDetailsPanel({
             </button>
           </header>
 
-          <div className="flex-1 overflow-y-auto px-6 py-5">
+          <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
             <section aria-label="Company master details">
               <dl className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-slate-50/40">
                 <div className="flex items-start gap-3 px-4 py-3">
@@ -346,7 +355,7 @@ export function CompanyDetailsPanel({
             )}
           </div>
 
-          <footer className="flex flex-col gap-2.5 border-t border-slate-200 bg-slate-50 px-6 py-3.5">
+          <footer className="flex flex-col gap-2.5 border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
             <button
               type="button"
               onClick={() => window.print()}

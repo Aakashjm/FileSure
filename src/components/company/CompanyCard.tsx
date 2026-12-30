@@ -19,6 +19,7 @@ import type { DisplayCompanyResult } from "@/types/searchUi";
 interface CompanyCardProps {
   result: DisplayCompanyResult;
   searchQuery?: string;
+  isSelected?: boolean;
   isCompared?: boolean;
   compareDisabled?: boolean;
   isPinned?: boolean;
@@ -29,13 +30,14 @@ interface CompanyCardProps {
 
 /**
  * Compact, high-density enterprise ledger row.
- * Intentionally omits paid-up capital (shown only inside the details panel).
+ * Intentionally omits paid-up capital (shown only inside the details modal).
  * Entities are always distinguished by CIN. Secondary Compare / Pin actions
  * sit outside the primary details button for valid HTML and clean Tab order.
  */
 export function CompanyCard({
   result,
   searchQuery = "",
+  isSelected = false,
   isCompared = false,
   compareDisabled = false,
   isPinned = false,
@@ -48,12 +50,21 @@ export function CompanyCard({
   const highlightFormer = isFormerNameMatchReason(matchReason);
 
   return (
-    <article className="group bg-white transition-colors hover:bg-slate-50 lg:grid lg:grid-cols-[minmax(0,1fr)_172px] lg:items-center lg:gap-3 lg:px-4">
+    <article
+      data-selected={isSelected ? "true" : "false"}
+      data-company-number={company.company_number}
+      className={`group relative transition-colors duration-150 lg:grid lg:grid-cols-[minmax(0,1fr)_172px] lg:items-center lg:gap-3 lg:px-4 ${
+        isSelected
+          ? "z-[1] bg-blue-50/45 ring-2 ring-inset ring-blue-600 hover:bg-blue-50/70 hover:ring-blue-600"
+          : "bg-white ring-1 ring-inset ring-transparent hover:z-[1] hover:bg-slate-50/90 hover:ring-slate-300"
+      }`}
+    >
       <button
         type="button"
         onClick={(e) => onSelect(result, e.currentTarget)}
         data-company-number={company.company_number}
-        className="w-full px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 lg:grid lg:grid-cols-[minmax(0,1fr)_178px_98px_96px_132px] lg:items-center lg:gap-3 lg:rounded-md lg:px-1 lg:py-3 lg:focus-visible:outline-offset-2"
+        aria-current={isSelected ? "true" : undefined}
+        className="w-full cursor-pointer px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 lg:grid lg:grid-cols-[minmax(0,1fr)_178px_98px_96px_132px] lg:items-center lg:gap-3 lg:rounded-md lg:px-1 lg:py-3 lg:focus-visible:outline-offset-2"
       >
         {/* Company name + former name + match badge */}
         <span className="block min-w-0">

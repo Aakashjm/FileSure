@@ -5,23 +5,28 @@ import type { DisplayCompanyResult } from "@/types/searchUi";
 
 export interface CompanyDetailsPanelController {
   selectedResult: DisplayCompanyResult | null;
+  lastSelectedCompanyNumber: string | null;
   openPanel: (result: DisplayCompanyResult, trigger: HTMLElement | null) => void;
   closePanel: () => void;
 }
 
 /**
- * Manages open/close state for the Company Details slide-over panel without
- * mutating URL state, search state, or scroll position, and restores keyboard
- * focus to the triggering element when closed.
+ * Manages open/close state for the Company Details modal without mutating
+ * URL state, search state, or scroll position, tracks the last-selected CIN
+ * for persistent row highlighting, and restores keyboard focus on close.
  */
 export function useCompanyDetailsPanel(): CompanyDetailsPanelController {
   const [selectedResult, setSelectedResult] =
     useState<DisplayCompanyResult | null>(null);
+  const [lastSelectedCompanyNumber, setLastSelectedCompanyNumber] = useState<
+    string | null
+  >(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
   const openPanel = useCallback(
     (result: DisplayCompanyResult, trigger: HTMLElement | null) => {
       triggerRef.current = trigger;
+      setLastSelectedCompanyNumber(result.company.company_number);
       setSelectedResult(result);
     },
     [],
@@ -41,6 +46,7 @@ export function useCompanyDetailsPanel(): CompanyDetailsPanelController {
 
   return {
     selectedResult,
+    lastSelectedCompanyNumber,
     openPanel,
     closePanel,
   };

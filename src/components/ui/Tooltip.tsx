@@ -32,6 +32,7 @@ export function Tooltip({
   const generatedId = useId();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const autoOpenedRef = useRef(false);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
 
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : uncontrolledOpen;
@@ -54,11 +55,17 @@ export function Tooltip({
         }
       }}
       onMouseLeave={() => {
+        // Keep the tooltip open if the trigger holds focus (e.g. cold click or
+        // when modal scrollIntoView moves the trigger away from the pointer).
+        if (document.activeElement === buttonRef.current) {
+          return;
+        }
         autoOpenedRef.current = false;
         setOpen(false);
       }}
     >
       <button
+        ref={buttonRef}
         type="button"
         aria-label={label}
         aria-describedby={isOpen ? resolvedId : undefined}

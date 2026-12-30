@@ -366,4 +366,146 @@ test.describe("FileSure Phase 3 Core UI", () => {
     );
     expect(tabletOverflow).toBe(false);
   });
+
+  test("centers company modal, locks background scroll, closes on backdrop click, and tracks selected row across clicks, scroll, sort, and filters", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    const articles = page.locator("article[data-company-number]");
+    const firstArticle = articles.nth(0);
+    const secondArticle = articles.nth(1);
+    const firstCin = await firstArticle.getAttribute("data-company-number");
+    const secondCin = await secondArticle.getAttribute("data-company-number");
+    expect(firstCin).toBeTruthy();
+    expect(secondCin).toBeTruthy();
+    expect(firstCin).not.toBe(secondCin);
+
+    // Click first company -> centered modal opens & row is highlighted
+    await firstArticle.locator("button[data-company-number]").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(firstArticle).toHaveAttribute("data-selected", "true");
+    await expect(secondArticle).toHaveAttribute("data-selected", "false");
+
+    // Background scroll locked while modal open
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe(
+      "hidden",
+    );
+
+    // Centered horizontally & vertically, detached from left/right edges, bounded size
+    const box = await dialog.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThan(20);
+    expect(box!.x + box!.width).toBeLessThan(1280 - 20);
+    expect(box!.width).toBeLessThanOrEqual(680);
+    expect(box!.height).toBeLessThanOrEqual(Math.ceil(800 * 0.85) + 1);
+    const centerX = box!.x + box!.width / 2;
+    const centerY = box!.y + box!.height / 2;
+    expect(Math.abs(centerX - 640)).toBeLessThan(4);
+    expect(Math.abs(centerY - 400)).toBeLessThan(4);
+
+    // Backdrop click closes modal; selected row stays highlighted; scroll unlocked
+    await page.mouse.click(24, 24);
+    await expect(dialog).toHaveCount(0);
+    await expect(firstArticle).toHaveAttribute("data-selected", "true");
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe(
+      "hidden",
+    );
+
+    // Selected border moves naturally with the row when scrolling
+    const beforeScroll = await firstArticle.boundingBox();
+    await page.evaluate(() => window.scrollTo(0, 220));
+    const afterScroll = await firstArticle.boundingBox();
+    expect(beforeScroll).not.toBeNull();
+    expect(afterScroll).not.toBeNull();
+    expect(afterScroll!.y).toBeLessThan(beforeScroll!.y - 150);
+    await expect(firstArticle).toHaveAttribute("data-selected", "true");
+
+    // Clicking second company transfers selected border strictly to second CIN
+    await secondArticle.locator("button[data-company-number]").click();
+    await expect(dialog).toBeVisible();
+    await expect(firstArticle).toHaveAttribute("data-selected", "false");
+    await expect(secondArticle).toHaveAttribute("data-selected", "true");
+
+    // Close via close button -> selection retained on second CIN
+    await dialog.getByRole("button", { name: "Close company details" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(secondArticle).toHaveAttribute("data-selected", "true");
+
+    // Sort changes row positions — selection follows CIN, NOT row index
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/api/companies") &&
+          r.url().includes("sort=name_asc") &&
+          r.status() === 200,
+      ),
+      page.getByLabel("Sort order").selectOption("name_asc"),
+    ]);
+    await expect(page).toHaveURL(/sort=name_asc/);
+    const selectedAfterSort = page.locator('article[data-selected="true"]');
+    await expect(selectedAfterSort).toHaveCount(1);
+    await expect(selectedAfterSort).toHaveAttribute("data-company-number", secondCin!);
+
+    // Filter matching a different state hides the selected row instead of highlighting wrong row
+    await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          r.url().includes("/api/companies") &&
+          r.url().includes("state=Telangana") &&
+          r.status() === 200,
+      ),
+      page.getByLabel("State").selectOption("Telangana"),
+    ]);
+    await expect(page).toHaveURL(/state=Telangana/);
+    const selectedAfterFilter = page.locator('article[data-selected="true"]');
+    const secondStillVisible =
+      (await page
+        .locator(`article[data-company-number="${secondCin!}"]`)
+        .count()) > 0;
+    if (secondStillVisible) {
+      await expect(selectedAfterFilter).toHaveAttribute(
+        "data-company-number",
+        secondCin!,
+      );
+    } else {
+      await expect(selectedAfterFilter).toHaveCount(0);
+    }
+
+    // Restoring filters restores highlight on the exact same CIN
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().includes("/api/companies") && r.status() === 200,
+      ),
+      page.getByRole("button", { name: /Clear filters/i }).click(),
+    ]);
+    await expect(
+      page.locator(`article[data-company-number="${secondCin!}"]`),
+    ).toHaveAttribute("data-selected", "true");
+
+    // Tablet (768x1024) & Mobile (390x844) centered modal containment
+    await page.locator(`button[data-company-number="${secondCin!}"]`).click();
+    await expect(dialog).toBeVisible();
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const tabBox = await dialog.boundingBox();
+    expect(tabBox).not.toBeNull();
+    expect(tabBox!.x).toBeGreaterThanOrEqual(16);
+    expect(tabBox!.x + tabBox!.width).toBeLessThanOrEqual(768 - 16);
+    expect(Math.abs(tabBox!.x + tabBox!.width / 2 - 384)).toBeLessThan(4);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobBox = await dialog.boundingBox();
+    expect(mobBox).not.toBeNull();
+    expect(mobBox!.x).toBeGreaterThanOrEqual(12);
+    expect(mobBox!.x + mobBox!.width).toBeLessThanOrEqual(390 - 12);
+    expect(mobBox!.height).toBeLessThanOrEqual(Math.ceil(844 * 0.85) + 1);
+    const mobOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(mobOverflow).toBe(false);
+  });
 });
