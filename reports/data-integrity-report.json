@@ -1,0 +1,76 @@
+{
+  "dataset_notice": "Synthetic demo dataset supplied for the FileSure project. Not verified against MCA or any official government registry.",
+  "expected_row_count": 600,
+  "row_count_matches_expected": true,
+  "total_rows_loaded": 600,
+  "total_valid_rows": 600,
+  "total_rejected_rows": 0,
+  "duplicate_company_number_count": 0,
+  "duplicate_company_numbers": [],
+  "null_old_name_count": 510,
+  "populated_old_name_count": 90,
+  "duplicate_name_group_count": 132,
+  "duplicate_name_rows_count": 308,
+  "duplicate_name_excess_occurrences": 176,
+  "status_distribution": {
+    "Strike Off": 85,
+    "Active": 339,
+    "Amalgamated": 91,
+    "Under Liquidation": 85
+  },
+  "state_distribution": {
+    "Uttar Pradesh": 70,
+    "Rajasthan": 65,
+    "Tamil Nadu": 52,
+    "West Bengal": 57,
+    "Karnataka": 62,
+    "Telangana": 45,
+    "Maharashtra": 60,
+    "Kerala": 52,
+    "Gujarat": 67,
+    "Delhi": 70
+  },
+  "incorporation_year_range": {
+    "min": "1985-01-05",
+    "max": "2024-12-17"
+  },
+  "paid_up_capital_inr_range": {
+    "min": 200000,
+    "max": 49900000
+  },
+  "cin_validation": {
+    "total_checked": 600,
+    "structurally_valid": 600,
+    "structurally_invalid": 0,
+    "state_code_mismatches": 0,
+    "year_mismatches": 0,
+    "listing_status_distribution": {
+      "U": 600
+    },
+    "company_type_distribution": {
+      "PTC": 506,
+      "PLC": 94
+    }
+  },
+  "telangana_validation": {
+    "total_records": 45,
+    "valid_tg_count": 45,
+    "ts_code_count": 0,
+    "other_code_count": 0,
+    "state_code_distribution": {
+      "TG": 45
+    },
+    "invalid_rows": []
+  },
+  "warnings": [
+    {
+      "row": null,
+      "field": "name",
+      "code": "DUPLICATE_COMPANY_NAMES",
+      "severity": "warning",
+      "message": "308 record(s) belong to 132 repeated exact company name group(s) (176 excess occurrence(s) beyond the first). Use company_number as the unique identifier."
+    }
+  ],
+  "errors": [],
+  "is_valid": true
+}

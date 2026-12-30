@@ -1,0 +1,369 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const SCREENSHOT_DIR = path.join(process.cwd(), "screenshots");
+mkdirSync(SCREENSHOT_DIR, { recursive: true });
+
+test.describe("FileSure Phase 3 Core UI", () => {
+  test("initial screen browses all 600 companies without paid-up capital on compact cards", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    await expect(page.getByRole("heading", { name: "FileSure" })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/Synthetic demo dataset/i).first()).toBeVisible();
+    await expect(page.getByText(/Showing\s+600\s+of\s+600\s+companies/i)).toBeVisible();
+
+    const cards = page.locator("article button[data-company-number]");
+    await expect(cards).toHaveCount(600);
+
+    // Compact cards must display incorporation date and must NOT display paid-up capital (₹)
+    const firstCardText = await cards.first().innerText();
+    expect(firstCardText).toMatch(/Inc\.\s+\d+\s+[A-Z][a-z]{2}\s+\d{4}/);
+    expect(firstCardText).not.toContain("₹");
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "01-initial-desktop.png"),
+      fullPage: false,
+    });
+  });
+
+  test("supports unified search, duplicate disambiguation, former names, and fuzzy typos", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    const input = page.getByLabel("Search by company name, former name, or CIN");
+    await input.fill("Harbourly Electricals Private Limited");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+
+    await expect(page).toHaveURL(/q=Harbourly\+Electricals\+Private\+Limited/);
+    await expect(page.getByText("U78609RJ2019PTC145210")).toBeVisible();
+    await expect(page.getByText("U80635KL2019PTC169733")).toBeVisible();
+    await expect(page.getByText("U16488TG1997PTC100685")).toBeVisible();
+    await expect(page.getByText(/Previously named/i).first()).toBeVisible();
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "02-search-results.png"),
+      fullPage: false,
+    });
+
+    // Exact CIN lookup (lowercase Telangana TG)
+    await input.fill("u16488tg1997ptc100685");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page.getByText(/Showing\s+1\s+of\s+600\s+companies/i)).toBeVisible();
+    await expect(page.getByText("Exact CIN")).toBeVisible();
+
+    // Fuzzy typo query
+    await input.fill("Everlin Fods Pvt Ltd");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page.getByText("U91543WB1991PTC100411")).toBeVisible();
+    await expect(page.getByText("Everline Foods Pvt Ltd")).toBeVisible();
+  });
+
+  test("supports state/status filters, clearing filters, and URL + back/forward sync", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    const input = page.getByLabel("Search by company name, former name, or CIN");
+    await input.fill("Manthan Logistics Private Limited");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page).toHaveURL(/q=Manthan\+Logistics\+Private\+Limited/);
+
+    await page.getByLabel("State").selectOption("Telangana");
+    await expect(page).toHaveURL(/state=Telangana/);
+    await page.getByLabel("Company status").selectOption("Active");
+    await expect(page).toHaveURL(/status=Active/);
+
+    // Duplicate same-name + same-state + same-status entities both remain visible
+    await expect(page.getByText(/Showing\s+2\s+of\s+600\s+companies/i)).toBeVisible();
+    await expect(page.getByText("U98736TG2000PTC157129")).toBeVisible();
+    await expect(page.getByText("U16488TG1997PTC100685")).toBeVisible();
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "03-filtered-results.png"),
+      fullPage: false,
+    });
+
+    // Reload preserves full search & filter state
+    await page.reload();
+    await expect(input).toHaveValue("Manthan Logistics Private Limited");
+    await expect(page.getByLabel("State")).toHaveValue("Telangana");
+    await expect(page.getByLabel("Company status")).toHaveValue("Active");
+    await expect(page.getByText(/Showing\s+2\s+of\s+600\s+companies/i)).toBeVisible();
+
+    // Clear filters preserves search query and removes filter URL params
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(page).not.toHaveURL(/state=/);
+    await expect(page).not.toHaveURL(/status=/);
+    await expect(input).toHaveValue("Manthan Logistics Private Limited");
+
+    // Browser Back restores the filtered state
+    await page.goBack();
+    await expect(page).toHaveURL(/state=Telangana/);
+    await expect(page).toHaveURL(/status=Active/);
+    await expect(page.getByText(/Showing\s+2\s+of\s+600\s+companies/i)).toBeVisible();
+
+    // Browser Forward restores cleared-filter state
+    await page.goForward();
+    await expect(page).not.toHaveURL(/state=/);
+  });
+
+  test("details panel opens with keyboard, traps focus, formats INR with tooltip, closes on Escape, and restores focus", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?q=U91543WB1991PTC100411");
+
+    const trigger = page.locator('button[data-company-number="U91543WB1991PTC100411"]');
+    await expect(trigger).toBeVisible();
+
+    // Open via keyboard Enter
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole("heading", { name: "Quillon Agro India Private Limited" }),
+    ).toBeVisible();
+    await expect(dialog.getByText("Everline Foods Pvt Ltd")).toBeVisible();
+    await expect(dialog.getByText("₹4,74,00,000")).toBeVisible();
+
+    // Focus moved inside the panel
+    const closeBtn = dialog.getByRole("button", { name: "Close company details" });
+    await expect(closeBtn).toBeFocused();
+
+    // Tab moves to tooltip button and opens plain-language tooltip
+    await page.keyboard.press("Tab");
+    const tooltipBtn = dialog.getByRole("button", { name: "About paid-up capital" });
+    await expect(tooltipBtn).toBeFocused();
+    const tooltip = dialog.getByRole("tooltip");
+    await expect(tooltip).toContainText(/shareholders have actually paid/i);
+
+    // Accessible aria-describedby links button directly to the open tooltip
+    const tooltipId = await tooltip.getAttribute("id");
+    expect(tooltipId).toBeTruthy();
+    await expect(tooltipBtn).toHaveAttribute("aria-describedby", tooltipId!);
+
+    // Geometric non-overlap and bounds check on desktop viewport
+    const labelEl = dialog.getByText("Paid-up capital", { exact: true });
+    const amountEl = dialog.getByTestId("paid-up-capital-amount");
+    const [dialogBox, labelBox, amountBox, tooltipBox] = await Promise.all([
+      dialog.boundingBox(),
+      labelEl.boundingBox(),
+      amountEl.boundingBox(),
+      tooltip.boundingBox(),
+    ]);
+    expect(dialogBox).not.toBeNull();
+    expect(labelBox).not.toBeNull();
+    expect(amountBox).not.toBeNull();
+    expect(tooltipBox).not.toBeNull();
+
+    const boxesOverlap = (
+      a: NonNullable<typeof tooltipBox>,
+      b: NonNullable<typeof tooltipBox>,
+    ) =>
+      a.x < b.x + b.width &&
+      a.x + a.width > b.x &&
+      a.y < b.y + b.height &&
+      a.y + a.height > b.y;
+
+    expect(boxesOverlap(tooltipBox!, labelBox!)).toBe(false);
+    expect(boxesOverlap(tooltipBox!, amountBox!)).toBe(false);
+    expect(tooltipBox!.y).toBeGreaterThanOrEqual(amountBox!.y + amountBox!.height);
+    expect(tooltipBox!.x).toBeGreaterThanOrEqual(dialogBox!.x);
+    expect(tooltipBox!.x + tooltipBox!.width).toBeLessThanOrEqual(
+      dialogBox!.x + dialogBox!.width,
+    );
+    expect(tooltipBox!.y + tooltipBox!.height).toBeLessThanOrEqual(
+      dialogBox!.y + dialogBox!.height,
+    );
+    expect(tooltipBox!.x + tooltipBox!.width).toBeLessThanOrEqual(1280);
+    expect(tooltipBox!.y + tooltipBox!.height).toBeLessThanOrEqual(800);
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "04-details-panel.png"),
+      fullPage: false,
+    });
+
+    // Verify tooltip stays non-overlapping and fully contained within dialog & viewport on mobile (390x844)
+    await page.setViewportSize({ width: 390, height: 844 });
+    const [mobileDialogBox, mobileLabelBox, mobileAmountBox, mobileTooltipBox] =
+      await Promise.all([
+        dialog.boundingBox(),
+        labelEl.boundingBox(),
+        amountEl.boundingBox(),
+        tooltip.boundingBox(),
+      ]);
+    expect(mobileDialogBox).not.toBeNull();
+    expect(mobileLabelBox).not.toBeNull();
+    expect(mobileAmountBox).not.toBeNull();
+    expect(mobileTooltipBox).not.toBeNull();
+
+    expect(boxesOverlap(mobileTooltipBox!, mobileLabelBox!)).toBe(false);
+    expect(boxesOverlap(mobileTooltipBox!, mobileAmountBox!)).toBe(false);
+    expect(mobileTooltipBox!.y).toBeGreaterThanOrEqual(
+      mobileAmountBox!.y + mobileAmountBox!.height,
+    );
+    expect(mobileTooltipBox!.x).toBeGreaterThanOrEqual(mobileDialogBox!.x);
+    expect(mobileTooltipBox!.x + mobileTooltipBox!.width).toBeLessThanOrEqual(
+      mobileDialogBox!.x + mobileDialogBox!.width,
+    );
+    expect(mobileTooltipBox!.y).toBeGreaterThanOrEqual(mobileDialogBox!.y);
+    expect(mobileTooltipBox!.y + mobileTooltipBox!.height).toBeLessThanOrEqual(
+      mobileDialogBox!.y + mobileDialogBox!.height,
+    );
+    expect(mobileTooltipBox!.x).toBeGreaterThanOrEqual(0);
+    expect(mobileTooltipBox!.x + mobileTooltipBox!.width).toBeLessThanOrEqual(390);
+    expect(mobileTooltipBox!.y).toBeGreaterThanOrEqual(0);
+    expect(mobileTooltipBox!.y + mobileTooltipBox!.height).toBeLessThanOrEqual(844);
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Focus wraps through Print button and back to close button (trapped inside dialog)
+    const printBtn = dialog.getByRole("button", { name: "Print company summary" });
+    await page.keyboard.press("Tab");
+    await expect(printBtn).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(closeBtn).toBeFocused();
+
+    // Shift+Tab wraps backwards inside dialog
+    await page.keyboard.press("Shift+Tab");
+    await expect(printBtn).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(tooltipBtn).toBeFocused();
+
+    // Escape closes tooltip first (without closing dialog)
+    await page.keyboard.press("Escape");
+    await expect(dialog.getByRole("tooltip")).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+
+    // Hover and click behavior still work after closing with Escape
+    await tooltipBtn.click();
+    await expect(dialog.getByRole("tooltip")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog.getByRole("tooltip")).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+
+    // Second Escape closes the dialog and restores focus to triggering card
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    // URL preserved (details panel does not pollute URL)
+    await expect(page).toHaveURL(/q=U91543WB1991PTC100411/);
+  });
+
+  test("tooltip opens on cold mouse click from an unfocused button and respects nested Escape", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/?q=U91543WB1991PTC100411");
+
+    const trigger = page.locator('button[data-company-number="U91543WB1991PTC100411"]');
+    await trigger.click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    const closeBtn = dialog.getByRole("button", { name: "Close company details" });
+    const tooltipBtn = dialog.getByRole("button", { name: "About paid-up capital" });
+    const tooltip = dialog.getByRole("tooltip");
+
+    // Confirm tooltip starts unfocused and hidden
+    await expect(closeBtn).toBeFocused();
+    await expect(tooltipBtn).not.toBeFocused();
+    await expect(tooltip).toHaveCount(0);
+
+    // Cold mouse click on unfocused button must leave tooltip OPEN
+    await tooltipBtn.click();
+    await expect(tooltip).toBeVisible();
+    const tooltipId = await tooltip.getAttribute("id");
+    expect(tooltipId).toBeTruthy();
+    await expect(tooltipBtn).toHaveAttribute("aria-describedby", tooltipId!);
+
+    // Second click toggles tooltip closed
+    await tooltipBtn.click();
+    await expect(tooltip).toHaveCount(0);
+
+    // Third click reopens tooltip
+    await tooltipBtn.click();
+    await expect(tooltip).toBeVisible();
+
+    // First Escape closes tooltip only; dialog remains visible
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+
+    // Second Escape closes dialog and restores focus
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test("handles invalid URL params, malformed CIN, empty results, and no-results-after-filters", async ({
+    page,
+  }) => {
+    // Unknown state URL param
+    await page.goto("/?state=Atlantis");
+    await expect(page.locator('main [role="alert"]')).toContainText(
+      /Invalid filter parameter/i,
+    );
+    await page
+      .locator('main [role="alert"]')
+      .getByRole("button", { name: "Clear filters" })
+      .click();
+    await expect(page.getByText(/Showing\s+600\s+of\s+600\s+companies/i)).toBeVisible();
+
+    // Invalid sort URL param safely falls back with notice
+    await page.goto("/?q=Bluepeak+Infra+India+Limited&sort=bogus");
+    await expect(page.getByText(/Unsupported sort option/i)).toBeVisible();
+    await expect(page.getByText("U26441RJ1988PLC100137")).toBeVisible();
+
+    // Malformed legacy Telangana TS CIN
+    await page.goto("/?q=U16488TS1997PTC100685");
+    await expect(page.locator('main [role="alert"]')).toContainText(
+      /Invalid CIN format/i,
+    );
+    await expect(page.locator('main [role="alert"]')).toContainText(/TG/);
+
+    // No results after filters
+    await page.goto("/?q=Bluepeak+Infra+India+Limited&state=Kerala");
+    await expect(page.getByRole("status")).toContainText(/No results match these filters/i);
+
+    // Empty gibberish query
+    await page.goto("/?q=zxqvjklwqp+mnbvcxz");
+    await expect(page.getByRole("status")).toContainText(/No matching companies/i);
+  });
+
+  test("renders cleanly without horizontal overflow on mobile and tablet viewports", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/?q=Manthan+Logistics+Private+Limited&state=Telangana");
+    await expect(page.getByText(/Showing\s+2\s+of\s+600\s+companies/i)).toBeVisible();
+
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(mobileOverflow).toBe(false);
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "05-mobile-view.png"),
+      fullPage: false,
+    });
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const tabletOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(tabletOverflow).toBe(false);
+  });
+});
