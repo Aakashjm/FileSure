@@ -6,7 +6,7 @@ A server-backed Indian company search application built over a supplied syntheti
 
 ## Live Links
 
-- **Live Application (Vercel):** _Pending deployment (not yet deployed)_
+- **Live Application (Vercel):** https://file-sure-liard.vercel.app
 - **GitHub Repository:** https://github.com/Aakashjm/FileSure
 
 ## Problem Statement
