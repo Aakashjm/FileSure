@@ -114,14 +114,14 @@ export function ComparisonModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col rounded-lg border border-slate-200 bg-white shadow-xl"
+        className="relative z-10 flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
       >
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-6 sm:py-4">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 bg-[#0C1017] px-4 py-3.5 text-white sm:px-6 sm:py-4">
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-base font-semibold text-slate-900">
+            <h2 id={titleId} className="text-base font-semibold text-white">
               Compare Companies ({companies.length})
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-300">
               Entities are distinguished by their unique CIN, never by name.
               Rows with differences are lightly shaded.
             </p>
@@ -131,7 +131,7 @@ export function ComparisonModal({
             <button
               type="button"
               onClick={onClearAll}
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium whitespace-nowrap text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-3 text-xs font-medium whitespace-nowrap text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Clear all
@@ -141,7 +141,7 @@ export function ComparisonModal({
               type="button"
               onClick={onClose}
               aria-label="Close comparison dialog"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

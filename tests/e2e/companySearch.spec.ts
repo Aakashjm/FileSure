@@ -12,9 +12,12 @@ test.describe("FileSure Phase 3 Core UI", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { name: "FileSure" })).toBeVisible({
+    await expect(
+      page.getByRole("heading", { name: "Discover and Explore Companies" }),
+    ).toBeVisible({
       timeout: 15_000,
     });
+    await expect(page.getByAltText("FileSure").first()).toBeVisible();
     await expect(page.getByText(/Synthetic demo dataset/i).first()).toBeVisible();
     await expect(page.getByText(/Showing\s+600\s+of\s+600\s+companies/i)).toBeVisible();
 
@@ -25,6 +28,12 @@ test.describe("FileSure Phase 3 Core UI", () => {
     const firstCardText = await cards.first().innerText();
     expect(firstCardText).toMatch(/(?:Incorporated:|Inc\.)\s+\d+\s+[A-Z][a-z]{2}\s+\d{4}/);
     expect(firstCardText).not.toContain("₹");
+
+    // Verify responsive 3-column grid on desktop (1280px)
+    const gridCols = await page
+      .locator('section[aria-label="Company search results"] > div')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+    expect(gridCols).toBe(3);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "01-initial-desktop.png"),
@@ -77,9 +86,9 @@ test.describe("FileSure Phase 3 Core UI", () => {
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await expect(page).toHaveURL(/q=Manthan\+Logistics\+Private\+Limited/);
 
-    await page.getByLabel("State").selectOption("Telangana");
+    await page.getByLabel("State", { exact: true }).selectOption("Telangana");
     await expect(page).toHaveURL(/state=Telangana/);
-    await page.getByLabel("Company status").selectOption("Active");
+    await page.getByLabel("Company status", { exact: true }).selectOption("Active");
     await expect(page).toHaveURL(/status=Active/);
 
     // Duplicate same-name + same-state + same-status entities both remain visible
@@ -95,8 +104,8 @@ test.describe("FileSure Phase 3 Core UI", () => {
     // Reload preserves full search & filter state
     await page.reload();
     await expect(input).toHaveValue("Manthan Logistics Private Limited");
-    await expect(page.getByLabel("State")).toHaveValue("Telangana");
-    await expect(page.getByLabel("Company status")).toHaveValue("Active");
+    await expect(page.getByLabel("State", { exact: true })).toHaveValue("Telangana");
+    await expect(page.getByLabel("Company status", { exact: true })).toHaveValue("Active");
     await expect(page.getByText(/Showing\s+2\s+of\s+600\s+companies/i)).toBeVisible();
 
     // Clear filters preserves search query and removes filter URL params
@@ -308,6 +317,55 @@ test.describe("FileSure Phase 3 Core UI", () => {
     await expect(trigger).toBeFocused();
   });
 
+  test("tooltip toggles reliably on click without former name (Orchidale Software Private Limited) and respects nested Escape", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+
+    const orchidaleBtn = page
+      .locator("article button[data-company-number]")
+      .filter({ hasText: "Orchidale Software Private Limited" })
+      .first();
+    await expect(orchidaleBtn).toBeVisible();
+    await orchidaleBtn.click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole("heading", { name: "Orchidale Software Private Limited" }),
+    ).toBeVisible();
+    await expect(dialog.getByText("Former name")).toHaveCount(0);
+
+    const tooltipBtn = dialog.getByRole("button", { name: "About paid-up capital" });
+    const tooltip = dialog.getByRole("tooltip");
+
+    // 1. First click opens tooltip
+    await tooltipBtn.click();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltipBtn).toHaveAttribute("aria-expanded", "true");
+
+    // 2. Second click closes tooltip
+    await tooltipBtn.click();
+    await expect(tooltip).toHaveCount(0);
+    await expect(tooltipBtn).toHaveAttribute("aria-expanded", "false");
+
+    // 3. Third click opens tooltip
+    await tooltipBtn.click();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltipBtn).toHaveAttribute("aria-expanded", "true");
+
+    // 4. First Escape closes tooltip only
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+
+    // 5. Next Escape closes modal and restores focus
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(orchidaleBtn).toBeFocused();
+  });
+
   test("handles invalid URL params, malformed CIN, empty results, and no-results-after-filters", async ({
     page,
   }) => {
@@ -359,6 +417,18 @@ test.describe("FileSure Phase 3 Core UI", () => {
       path: path.join(SCREENSHOT_DIR, "05-mobile-view.png"),
       fullPage: false,
     });
+
+    // Mobile filter drawer toggles cleanly and shows active count badge
+    await page.setViewportSize({ width: 390, height: 844 });
+    const filtersToggle = page.getByRole("button", { name: /^Filters/i });
+    await expect(filtersToggle).toBeVisible();
+    await expect(filtersToggle).toHaveAttribute("aria-expanded", "false");
+    await filtersToggle.click();
+    await expect(filtersToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByLabel("State", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Company status", { exact: true })).toBeVisible();
+    await filtersToggle.click();
+    await expect(filtersToggle).toHaveAttribute("aria-expanded", "false");
 
     await page.setViewportSize({ width: 768, height: 1024 });
     const tabletOverflow = await page.evaluate(
@@ -458,7 +528,7 @@ test.describe("FileSure Phase 3 Core UI", () => {
           r.url().includes("state=Telangana") &&
           r.status() === 200,
       ),
-      page.getByLabel("State").selectOption("Telangana"),
+      page.getByLabel("State", { exact: true }).selectOption("Telangana"),
     ]);
     await expect(page).toHaveURL(/state=Telangana/);
     const selectedAfterFilter = page.locator('article[data-selected="true"]');

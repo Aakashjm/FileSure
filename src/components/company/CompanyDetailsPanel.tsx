@@ -50,16 +50,49 @@ function PaidUpCapitalRow({ amount }: { amount: number }) {
 
   useEffect(() => {
     if (!isTooltipOpen || !tooltipRef.current) return;
-    const scrollIntoView = () => {
-      tooltipRef.current?.scrollIntoView({ block: "nearest" });
+
+    let rafId: number | null = null;
+    const scheduleScroll = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        tooltipRef.current?.scrollIntoView({ block: "nearest" });
+      });
     };
-    // Defer scrolling while a pointer press is active on the trigger so the
-    // button does not shift between mousedown and mouseup and drop the click.
-    if (rowRef.current?.querySelector("button:active")) {
-      window.addEventListener("pointerup", scrollIntoView, { once: true });
-      return () => window.removeEventListener("pointerup", scrollIntoView);
+
+    const isKeyboardFocus = Boolean(
+      rowRef.current?.querySelector("button:focus-visible"),
+    );
+    const isPointerInteracting = Boolean(
+      rowRef.current?.querySelector("button:hover, button:active"),
+    );
+
+    // Only scroll immediately for keyboard focus. While a pointer is hovering
+    // or pressing the trigger, defer scrolling until after the click completes
+    // so the button never shifts out from under the cursor and drops the click.
+    if (isPointerInteracting && !isKeyboardFocus) {
+      const cleanup = () => {
+        window.removeEventListener("click", handleAfterClick);
+        window.removeEventListener("pointercancel", handleCancel);
+        if (rafId !== null) cancelAnimationFrame(rafId);
+      };
+      const handleAfterClick = () => {
+        window.removeEventListener("pointercancel", handleCancel);
+        scheduleScroll();
+      };
+      const handleCancel = () => {
+        window.removeEventListener("click", handleAfterClick);
+        if (rafId !== null) cancelAnimationFrame(rafId);
+      };
+
+      window.addEventListener("click", handleAfterClick, { once: true });
+      window.addEventListener("pointercancel", handleCancel, { once: true });
+      return cleanup;
     }
-    scrollIntoView();
+
+    scheduleScroll();
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [isTooltipOpen]);
 
   return (
@@ -183,9 +216,9 @@ export function CompanyDetailsPanel({
           aria-modal="true"
           aria-labelledby={titleId}
           aria-describedby={descriptionId}
-          className="relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+          className="relative z-10 flex h-[min(680px,85vh)] max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         >
-          <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+          <header className="flex items-start justify-between gap-4 border-b border-white/10 bg-[#0C1017] px-5 py-4 text-white sm:px-6">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge className={getStatusStyles(company.status)}>
@@ -199,13 +232,13 @@ export function CompanyDetailsPanel({
               </div>
               <h2
                 id={titleId}
-                className="mt-2 text-lg font-semibold leading-snug text-slate-900"
+                className="mt-2.5 text-lg font-semibold leading-snug text-white"
               >
                 {company.name}
               </h2>
               <p
                 id={descriptionId}
-                className="mt-0.5 font-mono text-xs text-slate-500 tabular-nums"
+                className="mt-0.5 font-mono text-xs text-slate-300 tabular-nums"
               >
                 CIN: {company.company_number}
               </p>
@@ -216,7 +249,7 @@ export function CompanyDetailsPanel({
               type="button"
               onClick={onClose}
               aria-label="Close company details"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-slate-500 hover:bg-slate-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

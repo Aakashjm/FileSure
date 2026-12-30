@@ -2,24 +2,66 @@
 
 :root {
   color-scheme: light;
-  --surface-canvas: #ffffff;
-  --surface-subtle: #f8fafc;
+  --backdrop-start: #9ec8ce;
+  --backdrop-mid: #b6c6e2;
+  --backdrop-end: #a8a6df;
+  --surface-hero: #0c1017;
+  --surface-hero-elevated: #141a24;
+  --surface-workspace: #f4f6fa;
+  --surface-card: #ffffff;
   --text-primary: #0f172a;
-  --text-secondary: #64748b;
-  --border-default: #e2e8f0;
-  --action-primary: #2563eb;
-  --action-primary-hover: #1d4ed8;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --shadow-shell: 0 24px 64px -16px rgba(15, 23, 42, 0.24);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-card-hover: 0 12px 28px -10px rgba(15, 23, 42, 0.14);
+  --shadow-card-selected: 0 12px 28px -10px rgba(37, 99, 235, 0.22);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--surface-canvas);
+  background: linear-gradient(
+    125deg,
+    var(--backdrop-start) 0%,
+    var(--backdrop-mid) 48%,
+    var(--backdrop-end) 100%
+  );
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
 }
 
+.filesure-shell {
+  box-shadow: var(--shadow-shell);
+}
+
+.filesure-card {
+  box-shadow: var(--shadow-card);
+}
+
+.filesure-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+.filesure-card-selected,
+.filesure-card-selected:hover {
+  box-shadow: var(--shadow-card-selected);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -41,6 +83,13 @@ body {
     background: #ffffff !important;
     color: #0f172a !important;
     overflow: visible !important;
+  }
+
+  .filesure-shell {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
   }
 
   .no-print {

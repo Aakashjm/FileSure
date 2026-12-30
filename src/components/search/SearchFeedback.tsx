@@ -24,7 +24,7 @@ export function SearchFeedback({
     return (
       <div
         role="alert"
-        className="rounded-lg border border-rose-200 bg-rose-50 p-5 text-slate-900"
+        className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-slate-900"
       >
         <div className="flex items-start gap-3">
           <AlertCircle
@@ -74,7 +74,7 @@ export function SearchFeedback({
     return (
       <div
         role="alert"
-        className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-slate-900"
+        className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-slate-900"
       >
         <div className="flex items-start gap-3">
           <AlertCircle
@@ -125,13 +125,13 @@ export function SearchFeedback({
     return (
       <div
         role="status"
-        className="rounded-lg border border-slate-200 bg-white px-6 py-10 text-center"
+        className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-xs"
       >
-        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-slate-100 text-slate-500">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
           {isFilterEmpty ? (
-            <FilterX className="h-5 w-5" aria-hidden="true" />
+            <FilterX className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <SearchX className="h-5 w-5" aria-hidden="true" />
+            <SearchX className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
           )}
         </div>
 
@@ -163,7 +163,7 @@ export function SearchFeedback({
             <button
               type="button"
               onClick={onClearFilters}
-              className="h-9 rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="h-9 cursor-pointer rounded-full bg-blue-600 px-5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               Clear filters
             </button>
@@ -171,7 +171,7 @@ export function SearchFeedback({
           <button
             type="button"
             onClick={onResetAll}
-            className="h-9 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="h-9 cursor-pointer rounded-full border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Browse all {response.meta.totalDatasetCount} companies
           </button>

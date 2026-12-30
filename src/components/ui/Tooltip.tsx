@@ -32,6 +32,7 @@ export function Tooltip({
   const generatedId = useId();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const autoOpenedRef = useRef(false);
+  const suppressedHoverRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
   const isControlled = open !== undefined;
@@ -49,12 +50,15 @@ export function Tooltip({
     <span
       className="relative inline-flex items-center"
       onMouseEnter={() => {
+        // Ignore phantom mouseenter fired by layout/scroll shift right after Escape or click-close.
+        if (suppressedHoverRef.current) return;
         if (!isOpen) {
           autoOpenedRef.current = true;
           setOpen(true);
         }
       }}
       onMouseLeave={() => {
+        suppressedHoverRef.current = false;
         // Keep the tooltip open if the trigger holds focus (e.g. cold click or
         // when modal scrollIntoView moves the trigger away from the pointer).
         if (document.activeElement === buttonRef.current) {
@@ -71,12 +75,14 @@ export function Tooltip({
         aria-describedby={isOpen ? resolvedId : undefined}
         aria-expanded={isOpen}
         onFocus={() => {
+          if (suppressedHoverRef.current) return;
           if (!isOpen) {
             autoOpenedRef.current = true;
             setOpen(true);
           }
         }}
         onBlur={() => {
+          suppressedHoverRef.current = false;
           autoOpenedRef.current = false;
           setOpen(false);
         }}
@@ -84,16 +90,20 @@ export function Tooltip({
           if (autoOpenedRef.current) {
             // Consume the preceding hover/focus auto-open so a cold click leaves the tooltip open.
             autoOpenedRef.current = false;
+            suppressedHoverRef.current = false;
             setOpen(true);
             return;
           }
-          setOpen(!isOpen);
+          const next = !isOpen;
+          suppressedHoverRef.current = !next;
+          setOpen(next);
         }}
         onKeyDown={(e) => {
           if (e.key === "Escape" && isOpen) {
             e.preventDefault();
             e.stopPropagation();
             autoOpenedRef.current = false;
+            suppressedHoverRef.current = true;
             setOpen(false);
           }
         }}

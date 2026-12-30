@@ -25,7 +25,7 @@ export function ComparisonBar({
     <div
       role="region"
       aria-label="Company comparison selection"
-      className="no-print sticky bottom-3 z-40 mt-5 rounded-lg border border-slate-300 bg-white px-4 py-3 shadow-md"
+      className="no-print sticky bottom-3 z-40 mt-5 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-lg"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
@@ -67,14 +67,14 @@ export function ComparisonBar({
           <button
             type="button"
             onClick={onClearAll}
-            className="h-8 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="h-8 cursor-pointer rounded-full border border-slate-300 bg-white px-3.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Clear all
           </button>
           <button
             type="button"
             onClick={(e) => onOpenComparison(e.currentTarget)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3.5 text-xs font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-blue-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
             Compare companies
