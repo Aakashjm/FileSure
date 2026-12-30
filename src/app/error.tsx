@@ -9,14 +9,14 @@ interface ErrorPageProps {
 
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-2xl items-center px-6 py-12">
+    <main className="mx-auto flex min-h-[60vh] max-w-xl items-center px-6 py-12">
       <div
         role="alert"
-        className="w-full rounded-2xl border border-rose-200 bg-white p-6 shadow-xs"
+        className="w-full rounded-lg border border-rose-200 bg-white p-6"
       >
         <div className="flex items-start gap-3">
           <AlertCircle
-            className="mt-0.5 h-5 w-5 shrink-0 text-rose-700"
+            className="mt-0.5 h-5 w-5 shrink-0 text-rose-600"
             aria-hidden="true"
           />
           <div>
@@ -30,7 +30,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             <button
               type="button"
               onClick={reset}
-              className="mt-4 rounded-lg bg-blue-800 px-4 py-2 text-sm font-medium text-white hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="mt-4 h-9 rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               Try again
             </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, SearchX, FilterX } from "lucide-react";
+import { AlertCircle, FilterX, SearchX } from "lucide-react";
 import type { ServerQueryResponse } from "@/types/searchUi";
 
 interface SearchFeedbackProps {
@@ -24,11 +24,11 @@ export function SearchFeedback({
     return (
       <div
         role="alert"
-        className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-slate-900"
+        className="rounded-lg border border-rose-200 bg-rose-50 p-5 text-slate-900"
       >
         <div className="flex items-start gap-3">
           <AlertCircle
-            className="mt-0.5 h-5 w-5 shrink-0 text-rose-700"
+            className="mt-0.5 h-5 w-5 shrink-0 text-rose-600"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
@@ -40,14 +40,14 @@ export function SearchFeedback({
               <button
                 type="button"
                 onClick={onRetry}
-                className="rounded-lg bg-rose-800 px-3.5 py-2 text-xs font-medium text-white hover:bg-rose-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                className="h-8 rounded-md bg-rose-700 px-3 text-xs font-medium text-white hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
               >
                 Try again
               </button>
               <button
                 type="button"
                 onClick={onResetAll}
-                className="rounded-lg border border-rose-300 bg-white px-3.5 py-2 text-xs font-medium text-rose-900 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                className="h-8 rounded-md border border-rose-300 bg-white px-3 text-xs font-medium text-rose-900 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
               >
                 Browse all companies
               </button>
@@ -74,11 +74,11 @@ export function SearchFeedback({
     return (
       <div
         role="alert"
-        className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-slate-900"
+        className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-slate-900"
       >
         <div className="flex items-start gap-3">
           <AlertCircle
-            className="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
+            className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
@@ -98,7 +98,7 @@ export function SearchFeedback({
                 <button
                   type="button"
                   onClick={onClearFilters}
-                  className="rounded-lg bg-amber-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+                  className="h-8 rounded-md bg-amber-800 px-3 text-xs font-medium text-white hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
                 >
                   Clear filters
                 </button>
@@ -106,7 +106,7 @@ export function SearchFeedback({
               <button
                 type="button"
                 onClick={onResetAll}
-                className="rounded-lg border border-amber-300 bg-white px-3.5 py-2 text-xs font-medium text-amber-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+                className="h-8 rounded-md border border-amber-300 bg-white px-3 text-xs font-medium text-amber-950 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
               >
                 Reset search &amp; browse all
               </button>
@@ -125,9 +125,9 @@ export function SearchFeedback({
     return (
       <div
         role="status"
-        className="rounded-xl border border-slate-200 bg-white p-8 text-center"
+        className="rounded-lg border border-slate-200 bg-white px-6 py-10 text-center"
       >
-        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-slate-100 text-slate-500">
           {isFilterEmpty ? (
             <FilterX className="h-5 w-5" aria-hidden="true" />
           ) : (
@@ -136,19 +136,21 @@ export function SearchFeedback({
         </div>
 
         <h2 className="mt-3 text-base font-semibold text-slate-900">
-          {isFilterEmpty ? "No results match these filters" : "No matching companies"}
+          {isFilterEmpty
+            ? "No results match these filters"
+            : "No matching companies"}
         </h2>
         <p className="mx-auto mt-1 max-w-lg text-sm text-slate-600">
           {response.message}
         </p>
 
         {response.didYouMean && (
-          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-sm text-blue-950">
+          <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm text-blue-950">
             <span>Did you mean</span>
             <button
               type="button"
               onClick={() => onApplyDidYouMean(response.didYouMean!.suggestion)}
-              className="font-semibold text-blue-800 underline underline-offset-2 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               {response.didYouMean.suggestion}
             </button>
@@ -161,7 +163,7 @@ export function SearchFeedback({
             <button
               type="button"
               onClick={onClearFilters}
-              className="rounded-lg bg-blue-800 px-4 py-2 text-sm font-medium text-white hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              className="h-9 rounded-md bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               Clear filters
             </button>
@@ -169,15 +171,15 @@ export function SearchFeedback({
           <button
             type="button"
             onClick={onResetAll}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="h-9 rounded-md border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Browse all {response.meta.totalDatasetCount} companies
           </button>
         </div>
 
         <p className="mt-4 text-xs text-slate-500">
-          Try a shorter company name, a former name, common abbreviations like
-          Pvt Ltd, or a 21-character CIN.
+          Try a shorter company name, a former name, abbreviations like Pvt Ltd,
+          or a 21-character CIN.
         </p>
       </div>
     );

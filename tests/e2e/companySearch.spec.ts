@@ -23,7 +23,7 @@ test.describe("FileSure Phase 3 Core UI", () => {
 
     // Compact cards must display incorporation date and must NOT display paid-up capital (₹)
     const firstCardText = await cards.first().innerText();
-    expect(firstCardText).toMatch(/Inc\.\s+\d+\s+[A-Z][a-z]{2}\s+\d{4}/);
+    expect(firstCardText).toMatch(/(?:Incorporated:|Inc\.)\s+\d+\s+[A-Z][a-z]{2}\s+\d{4}/);
     expect(firstCardText).not.toContain("₹");
 
     await page.screenshot({

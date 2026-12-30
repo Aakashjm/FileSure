@@ -36,8 +36,8 @@ export function FilterBar({
     selectedState.length > 0 || selectedStatus.length > 0;
 
   return (
-    <div className="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:flex-wrap sm:items-end">
-      <div className="min-w-[180px] flex-1">
+    <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <div className="min-w-[170px] flex-1">
         <label
           htmlFor="filter-state"
           className="mb-1 block text-xs font-medium text-slate-700"
@@ -49,7 +49,7 @@ export function FilterBar({
           name="state"
           value={selectedState}
           onChange={(e) => onStateChange(e.target.value)}
-          className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 hover:border-slate-400 focus-visible:border-blue-700 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700"
+          className="block h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 hover:border-slate-400 focus-visible:border-blue-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-600"
         >
           <option value="">All states</option>
           {selectedState.length > 0 &&
@@ -64,7 +64,7 @@ export function FilterBar({
         </select>
       </div>
 
-      <div className="min-w-[180px] flex-1">
+      <div className="min-w-[170px] flex-1">
         <label
           htmlFor="filter-status"
           className="mb-1 block text-xs font-medium text-slate-700"
@@ -76,7 +76,7 @@ export function FilterBar({
           name="status"
           value={selectedStatus}
           onChange={(e) => onStatusChange(e.target.value)}
-          className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 hover:border-slate-400 focus-visible:border-blue-700 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700"
+          className="block h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 hover:border-slate-400 focus-visible:border-blue-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-600"
         >
           <option value="">All statuses</option>
           {selectedStatus.length > 0 &&
@@ -93,7 +93,7 @@ export function FilterBar({
         </select>
       </div>
 
-      <div className="min-w-[200px] flex-1">
+      <div className="min-w-[190px] flex-1">
         <label
           htmlFor="sort-order"
           className="mb-1 block text-xs font-medium text-slate-700"
@@ -105,7 +105,7 @@ export function FilterBar({
           name="sort"
           value={selectedSort}
           onChange={(e) => onSortChange(e.target.value as SortOption)}
-          className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 hover:border-slate-400 focus-visible:border-blue-700 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-700"
+          className="block h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-sm text-slate-900 hover:border-slate-400 focus-visible:border-blue-600 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-blue-600"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option} value={option}>
@@ -119,7 +119,7 @@ export function FilterBar({
         <button
           type="button"
           onClick={onClearFilters}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Clear filters
@@ -136,7 +136,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={() => onSortChange("relevance")}
-            className="font-medium text-blue-800 underline underline-offset-2 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="font-medium text-blue-600 underline underline-offset-2 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Relevance (default)
           </button>{" "}

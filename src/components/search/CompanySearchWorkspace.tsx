@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { AlertTriangle, Download, Pin } from "lucide-react";
+import { AlertTriangle, Clock, Download, Pin } from "lucide-react";
 import { CompanyCard } from "@/components/company/CompanyCard";
 import { CompanyDetailsPanel } from "@/components/company/CompanyDetailsPanel";
 import { ComparisonBar } from "@/components/company/ComparisonBar";
@@ -161,192 +161,225 @@ export function CompanySearchWorkspace({
 
   return (
     <>
-      <div className="no-print mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:py-8">
-        {/* Unified search & filter panel */}
+      <div className="no-print w-full">
+        {/* Full-width neutral search & filter band */}
         <section
           aria-label="Company search controls"
-          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6"
+          className="border-b border-slate-200 bg-slate-50"
         >
-          <SearchBar
-            value={draftQuery}
-            isLoading={isLoading}
-            onChange={setDraftQuery}
-            onSubmit={handleSubmitQuery}
-            onClear={() => submitQuery("")}
-          />
+          <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
+            <SearchBar
+              value={draftQuery}
+              isLoading={isLoading}
+              onChange={setDraftQuery}
+              onSubmit={handleSubmitQuery}
+              onClear={() => submitQuery("")}
+            />
 
-          <RecentSearchesBar
-            recentSearches={recent.recentSearches}
-            onSelectQuery={handleSelectRecent}
-            onClearHistory={recent.clearHistory}
-          />
+            <RecentSearchesBar
+              recentSearches={recent.recentSearches}
+              onSelectQuery={handleSelectRecent}
+              onClearHistory={recent.clearHistory}
+            />
 
-          <FilterBar
-            selectedState={urlState.state}
-            selectedStatus={urlState.status}
-            selectedSort={urlState.sort}
-            isBrowseMode={response.meta.isBrowseMode}
-            sortOverridesRelevance={response.meta.sortOverridesRelevance}
-            onStateChange={setStateFilter}
-            onStatusChange={setStatusFilter}
-            onSortChange={setSortOption}
-            onClearFilters={clearFilters}
-          />
+            <FilterBar
+              selectedState={urlState.state}
+              selectedStatus={urlState.status}
+              selectedSort={urlState.sort}
+              isBrowseMode={response.meta.isBrowseMode}
+              sortOverridesRelevance={response.meta.sortOverridesRelevance}
+              onStateChange={setStateFilter}
+              onStatusChange={setStatusFilter}
+              onSortChange={setSortOption}
+              onClearFilters={clearFilters}
+            />
+          </div>
         </section>
 
-        {/* Pinned companies section */}
-        {pinnedVisible && (
-          <PinnedCompaniesSection
-            items={pinned.resolvedItems}
-            isLoading={pinned.isLoading}
-            error={pinned.error}
-            onViewDetails={handleViewPinnedDetails}
-            onUnpin={pinned.unpin}
-            onClearAll={pinned.clearAll}
-          />
-        )}
+        {/* Main white content canvas */}
+        <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
+          {/* Pinned companies section */}
+          {pinnedVisible && (
+            <div className="mb-5">
+              <PinnedCompaniesSection
+                items={pinned.resolvedItems}
+                isLoading={pinned.isLoading}
+                error={pinned.error}
+                onViewDetails={handleViewPinnedDetails}
+                onUnpin={pinned.unpin}
+                onClearAll={pinned.clearAll}
+              />
+            </div>
+          )}
 
-        {sortWarning && (
-          <div
-            role="status"
-            className="mt-4 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900"
-          >
-            <AlertTriangle
-              className="h-4 w-4 shrink-0 text-amber-700"
-              aria-hidden="true"
-            />
-            <span>{sortWarning.reason}</span>
-          </div>
-        )}
+          {sortWarning && (
+            <div
+              role="status"
+              className="mb-4 flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900"
+            >
+              <AlertTriangle
+                className="h-4 w-4 shrink-0 text-amber-600"
+                aria-hidden="true"
+              />
+              <span>{sortWarning.reason}</span>
+            </div>
+          )}
 
-        {/* Results summary header + export / pinned actions */}
-        <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div aria-live="polite" aria-atomic="true">
-            <p className="text-sm text-slate-700">
-              Showing{" "}
-              <span className="font-semibold text-slate-900 tabular-nums">
-                {serverError ? 0 : response.totalMatches}
-              </span>{" "}
-              of{" "}
-              <span className="font-semibold text-slate-900 tabular-nums">
-                {totalDatasetCount}
-              </span>{" "}
-              companies
-              {response.meta.isBrowseMode &&
-                response.totalMatches === totalDatasetCount &&
-                " (browsing all records)"}
-              {!response.meta.isBrowseMode &&
-                response.originalQuery.trim().length > 0 && (
-                  <>
-                    {" "}
-                    for{" "}
-                    <span className="font-medium text-slate-900">
-                      &ldquo;{response.originalQuery.trim()}&rdquo;
-                    </span>
-                  </>
-                )}
-            </p>
-            {isLoading && (
-              <span className="text-xs font-medium text-blue-800">
-                Updating results…
-              </span>
-            )}
-          </div>
+          {/* Results toolbar */}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div aria-live="polite" aria-atomic="true">
+              <p className="text-sm text-slate-600">
+                Showing{" "}
+                <span className="font-semibold text-slate-900 tabular-nums">
+                  {serverError ? 0 : response.totalMatches}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-slate-900 tabular-nums">
+                  {totalDatasetCount}
+                </span>{" "}
+                companies
+                {response.meta.isBrowseMode &&
+                  response.totalMatches === totalDatasetCount &&
+                  " (browsing all records)"}
+                {!response.meta.isBrowseMode &&
+                  response.originalQuery.trim().length > 0 && (
+                    <>
+                      {" "}
+                      for{" "}
+                      <span className="font-medium text-slate-900">
+                        &ldquo;{response.originalQuery.trim()}&rdquo;
+                      </span>
+                    </>
+                  )}
+              </p>
+              {isLoading && (
+                <span className="text-xs font-medium text-blue-600">
+                  Updating results
+                </span>
+              )}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {!pinnedVisible && (
+            <div className="flex flex-wrap items-center gap-2">
+              {recent.recentSearches.length > 0 && (
+                <a
+                  href="#recent-searches-bar"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Recent ({recent.recentSearches.length})
+                </a>
+              )}
+
+              {!pinnedVisible && (
+                <button
+                  type="button"
+                  onClick={() => setShowPinnedSection(true)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+                  Pinned ({pinned.resolvedItems.length})
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={() => setShowPinnedSection(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                onClick={handleExportCsv}
+                disabled={!canExport || isExporting}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                  canExport && !isExporting
+                    ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    : "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400"
+                }`}
               >
-                <Pin className="h-3.5 w-3.5" aria-hidden="true" />
-                Pinned ({pinned.resolvedItems.length})
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                {isExporting
+                  ? "Exporting"
+                  : `Export CSV${response.kind === "success" ? ` (${response.totalMatches})` : ""}`}
               </button>
-            )}
+            </div>
+          </div>
 
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={!canExport || isExporting}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
-                canExport && !isExporting
-                  ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                  : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+          {exportStatus && (
+            <div
+              role={exportStatus.kind === "error" ? "alert" : "status"}
+              className={`mb-3 rounded-md border px-3.5 py-2 text-xs ${
+                exportStatus.kind === "error"
+                  ? "border-rose-200 bg-rose-50 text-rose-800"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-900"
               }`}
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              {isExporting
-                ? "Exporting…"
-                : `Export CSV${response.kind === "success" ? ` (${response.totalMatches})` : ""}`}
-            </button>
-          </div>
+              {exportStatus.message}
+            </div>
+          )}
+
+          {/* Feedback states (error / validation / empty) */}
+          <SearchFeedback
+            response={response}
+            serverError={serverError}
+            onRetry={retryLastRequest}
+            onClearFilters={clearFilters}
+            onResetAll={resetAll}
+            onApplyDidYouMean={handleApplyDidYouMean}
+          />
+
+          {/* Enterprise hairline ledger results */}
+          {!serverError && response.kind === "success" && (
+            <section
+              aria-label="Company search results"
+              className={`overflow-hidden rounded-lg border border-slate-200 bg-white ${
+                isLoading ? "opacity-70" : "opacity-100"
+              }`}
+            >
+              <div
+                aria-hidden="true"
+                className="hidden border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-500 lg:grid lg:grid-cols-[minmax(0,1fr)_172px] lg:gap-3"
+              >
+                <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_178px_98px_96px_132px] lg:gap-3 lg:px-1">
+                  <span>Company</span>
+                  <span>CIN</span>
+                  <span>State</span>
+                  <span>Incorporated</span>
+                  <span>Status</span>
+                </div>
+                <span className="text-right">Actions</span>
+              </div>
+
+              <div className="divide-y divide-slate-200">
+                {response.results.map((item) => (
+                  <CompanyCard
+                    key={item.company.company_number}
+                    result={item}
+                    searchQuery={response.originalQuery}
+                    isCompared={comparison.isSelected(item.company.company_number)}
+                    compareDisabled={comparison.isFull}
+                    isPinned={pinned.isPinned(item.company.company_number)}
+                    onSelect={openPanel}
+                    onToggleCompare={comparison.toggleCompany}
+                    onTogglePin={pinned.togglePin}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Sticky comparison selection bar */}
+          <ComparisonBar
+            selectedCompanies={comparison.selectedCompanies}
+            limitMessage={comparison.limitMessage}
+            onRemove={comparison.removeCompany}
+            onClearAll={comparison.clearAll}
+            onOpenComparison={comparison.openModal}
+          />
+
+          {/* Side-by-side comparison modal */}
+          <ComparisonModal
+            isOpen={comparison.isOpen}
+            companies={comparison.selectedCompanies}
+            onRemove={comparison.removeCompany}
+            onClearAll={comparison.clearAll}
+            onClose={comparison.closeModal}
+          />
         </div>
-
-        {exportStatus && (
-          <div
-            role={exportStatus.kind === "error" ? "alert" : "status"}
-            className={`mb-3 rounded-lg border px-3.5 py-2 text-xs ${
-              exportStatus.kind === "error"
-                ? "border-rose-200 bg-rose-50 text-rose-800"
-                : "border-emerald-200 bg-emerald-50 text-emerald-900"
-            }`}
-          >
-            {exportStatus.message}
-          </div>
-        )}
-
-        {/* Feedback states (error / validation / empty) */}
-        <SearchFeedback
-          response={response}
-          serverError={serverError}
-          onRetry={retryLastRequest}
-          onClearFilters={clearFilters}
-          onResetAll={resetAll}
-          onApplyDidYouMean={handleApplyDidYouMean}
-        />
-
-        {/* Result cards */}
-        {!serverError && response.kind === "success" && (
-          <section
-            aria-label="Company search results"
-            className={`space-y-2.5 transition-opacity ${
-              isLoading ? "opacity-60 motion-reduce:opacity-100" : "opacity-100"
-            }`}
-          >
-            {response.results.map((item) => (
-              <CompanyCard
-                key={item.company.company_number}
-                result={item}
-                searchQuery={response.originalQuery}
-                isCompared={comparison.isSelected(item.company.company_number)}
-                compareDisabled={comparison.isFull}
-                isPinned={pinned.isPinned(item.company.company_number)}
-                onSelect={openPanel}
-                onToggleCompare={comparison.toggleCompany}
-                onTogglePin={pinned.togglePin}
-              />
-            ))}
-          </section>
-        )}
-
-        {/* Sticky comparison selection bar */}
-        <ComparisonBar
-          selectedCompanies={comparison.selectedCompanies}
-          limitMessage={comparison.limitMessage}
-          onRemove={comparison.removeCompany}
-          onClearAll={comparison.clearAll}
-          onOpenComparison={comparison.openModal}
-        />
-
-        {/* Side-by-side comparison modal */}
-        <ComparisonModal
-          isOpen={comparison.isOpen}
-          companies={comparison.selectedCompanies}
-          onRemove={comparison.removeCompany}
-          onClearAll={comparison.clearAll}
-          onClose={comparison.closeModal}
-        />
       </div>
 
       {/* Rendered outside .no-print so @media print displays CompanyPrintSummary cleanly */}

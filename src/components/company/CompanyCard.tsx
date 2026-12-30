@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, ChevronRight, GitCompareArrows, MapPin, Pin } from "lucide-react";
+import { GitCompareArrows, Pin } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { HighlightedText } from "@/components/ui/HighlightedText";
 import {
@@ -28,10 +28,10 @@ interface CompanyCardProps {
 }
 
 /**
- * Compact company result card. Intentionally omits paid-up capital (shown
- * only inside the details panel). Entities are always distinguished by CIN.
- * Secondary Compare / Pin actions sit outside the primary details button to
- * preserve valid HTML and clean keyboard navigation.
+ * Compact, high-density enterprise ledger row.
+ * Intentionally omits paid-up capital (shown only inside the details panel).
+ * Entities are always distinguished by CIN. Secondary Compare / Pin actions
+ * sit outside the primary details button for valid HTML and clean Tab order.
  */
 export function CompanyCard({
   result,
@@ -48,85 +48,74 @@ export function CompanyCard({
   const highlightFormer = isFormerNameMatchReason(matchReason);
 
   return (
-    <article className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-blue-300">
+    <article className="group bg-white transition-colors hover:bg-slate-50 lg:grid lg:grid-cols-[minmax(0,1fr)_172px] lg:items-center lg:gap-3 lg:px-4">
       <button
         type="button"
         onClick={(e) => onSelect(result, e.currentTarget)}
         data-company-number={company.company_number}
-        className="w-full p-4 text-left transition-colors hover:bg-slate-50/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-700"
+        className="w-full px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600 lg:grid lg:grid-cols-[minmax(0,1fr)_178px_98px_96px_132px] lg:items-center lg:gap-3 lg:rounded-md lg:px-1 lg:py-3 lg:focus-visible:outline-offset-2"
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold text-slate-900 group-hover:text-blue-900">
-                <HighlightedText
-                  text={company.name}
-                  query={searchQuery}
-                  enabled={highlightCurrent}
-                />
-              </h3>
-              <Badge className={getStatusStyles(company.status)}>
-                {company.status}
-              </Badge>
-            </div>
-
-            {highlightFormer && company.old_name && (
-              <p className="mt-1 text-xs text-slate-600">
-                Previously named{" "}
-                <span className="font-medium text-slate-800">
-                  <HighlightedText
-                    text={company.old_name}
-                    query={searchQuery}
-                    enabled={true}
-                  />
-                </span>
-              </p>
-            )}
-
-            <dl className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
-              <div className="flex items-center gap-1.5">
-                <dt className="sr-only">CIN</dt>
-                <dd className="font-mono text-[12px] font-medium tracking-tight text-slate-800 tabular-nums">
-                  {company.company_number}
-                </dd>
-              </div>
-              <div className="flex items-center gap-1">
-                <MapPin
-                  className="h-3.5 w-3.5 text-slate-400"
-                  aria-hidden="true"
-                />
-                <dt className="sr-only">State</dt>
-                <dd>{company.state}</dd>
-              </div>
-              <div className="flex items-center gap-1">
-                <Calendar
-                  className="h-3.5 w-3.5 text-slate-400"
-                  aria-hidden="true"
-                />
-                <dt className="sr-only">Incorporated</dt>
-                <dd className="tabular-nums">
-                  Inc. {formatIncorporationDate(company.incorporated)}
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div className="flex shrink-0 items-center justify-between gap-2 sm:flex-col sm:items-end">
+        {/* Company name + former name + match badge */}
+        <span className="block min-w-0">
+          <span className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 group-hover:text-blue-700">
+              <HighlightedText
+                text={company.name}
+                query={searchQuery}
+                enabled={highlightCurrent}
+              />
+            </h3>
             {matchReason && confidence && (
               <Badge className={getConfidenceStyles(confidence)}>
                 {getMatchReasonLabel(matchReason)}
               </Badge>
             )}
-            <span className="inline-flex items-center gap-0.5 text-xs font-medium text-blue-800 group-hover:text-blue-900">
-              View details
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+
+          {highlightFormer && company.old_name && (
+            <span className="mt-0.5 block text-xs text-slate-500">
+              Previously named{" "}
+              <span className="font-medium text-slate-700">
+                <HighlightedText
+                  text={company.old_name}
+                  query={searchQuery}
+                  enabled={true}
+                />
+              </span>
             </span>
-          </div>
-        </div>
+          )}
+        </span>
+
+        {/* CIN */}
+        <span className="mt-1.5 block font-mono text-xs text-slate-700 tabular-nums lg:mt-0">
+          <span className="sr-only">CIN: </span>
+          {company.company_number}
+        </span>
+
+        {/* Mobile inline metadata row; desktop grid columns */}
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 lg:contents">
+          <span className="lg:text-xs lg:text-slate-600">
+            <span className="sr-only">State: </span>
+            {company.state}
+          </span>
+
+          <span className="tabular-nums lg:text-xs lg:text-slate-600">
+            <span className="sr-only">Incorporated: </span>
+            <span className="lg:hidden">Inc. </span>
+            {formatIncorporationDate(company.incorporated)}
+          </span>
+
+          <span>
+            <Badge className={getStatusStyles(company.status)}>
+              {company.status}
+            </Badge>
+          </span>
+        </span>
       </button>
 
+      {/* Secondary row actions (outside primary button for valid HTML) */}
       {(onToggleCompare || onTogglePin) && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-4 py-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 px-4 py-2 lg:border-t-0 lg:px-0 lg:py-3">
           {onToggleCompare && (
             <button
               type="button"
@@ -138,16 +127,16 @@ export function CompanyCard({
               }
               disabled={!isCompared && compareDisabled}
               onClick={() => onToggleCompare(company)}
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+              className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 isCompared
-                  ? "border-blue-300 bg-blue-50 text-blue-900 hover:bg-blue-100"
+                  ? "border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100"
                   : compareDisabled
-                    ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-900"
+                    ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
               }`}
             >
               <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
-              {isCompared ? "In compare" : "Compare"}
+              <span>{isCompared ? "In compare" : "Compare"}</span>
             </button>
           )}
 
@@ -161,14 +150,14 @@ export function CompanyCard({
                   : `Pin ${company.name} (${company.company_number})`
               }
               onClick={() => onTogglePin(company)}
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
+              className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
                 isPinned
-                  ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-amber-300 hover:text-amber-900"
+                  ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
               }`}
             >
               <Pin className="h-3.5 w-3.5" aria-hidden="true" />
-              {isPinned ? "Pinned" : "Pin"}
+              <span>{isPinned ? "Pinned" : "Pin"}</span>
             </button>
           )}
         </div>

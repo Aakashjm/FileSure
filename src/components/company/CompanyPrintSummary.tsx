@@ -21,10 +21,10 @@ export function CompanyPrintSummary({ company }: CompanyPrintSummaryProps) {
       <header className="border-b-2 border-slate-900 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-slate-600">
+            <p className="text-xs font-semibold text-slate-600">
               FileSure — Company Summary
             </p>
-            <h1 className="mt-2 text-2xl font-bold leading-tight text-slate-900 break-words">
+            <h1 className="mt-1.5 text-2xl font-bold leading-tight text-slate-900 break-words">
               {company.name}
             </h1>
             <p className="mt-1 font-mono text-sm text-slate-700 break-all">
@@ -45,8 +45,8 @@ export function CompanyPrintSummary({ company }: CompanyPrintSummaryProps) {
       </div>
 
       <section className="mt-6">
-        <h2 className="border-b border-slate-300 pb-1.5 text-sm font-semibold uppercase tracking-wide text-slate-700">
-          Master Details
+        <h2 className="border-b border-slate-300 pb-1.5 text-sm font-semibold text-slate-700">
+          Master details
         </h2>
         <dl className="mt-3 divide-y divide-slate-200 border border-slate-300">
           <div className="grid grid-cols-[180px_1fr] gap-4 px-4 py-3 text-sm">

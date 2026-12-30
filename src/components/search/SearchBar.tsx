@@ -35,14 +35,14 @@ export function SearchBar({
     >
       <label
         htmlFor="company-search-input"
-        className="mb-1.5 block text-sm font-medium text-slate-800"
+        className="mb-1.5 block text-sm font-medium text-slate-900"
       >
         Search by company name, former name, or CIN
       </label>
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
             {isLoading ? (
               <Loader2
                 className="h-4 w-4 animate-spin motion-reduce:animate-none"
@@ -65,10 +65,10 @@ export function SearchBar({
             placeholder="e.g. Manthan Logistics, Everline Foods Pvt Ltd, or U16488TG1997PTC100685"
             aria-describedby="company-search-help"
             aria-invalid={isOverLimit || undefined}
-            className={`block w-full rounded-lg border bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 ${
+            className={`block h-10 w-full rounded-md border bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-0 ${
               isOverLimit
                 ? "border-rose-400 focus-visible:outline-rose-600"
-                : "border-slate-300 hover:border-slate-400 focus-visible:border-blue-700 focus-visible:outline-blue-700"
+                : "border-slate-300 hover:border-slate-400 focus-visible:border-blue-600 focus-visible:outline-blue-600"
             }`}
           />
 
@@ -80,7 +80,7 @@ export function SearchBar({
                 inputRef.current?.focus();
               }}
               aria-label="Clear search query"
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-700"
+              className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-600"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -89,7 +89,7 @@ export function SearchBar({
 
         <button
           type="submit"
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-800 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
         >
           Search
         </button>
@@ -100,8 +100,8 @@ export function SearchBar({
         className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"
       >
         <span>
-          Supports abbreviations (Pvt, Ltd, Co, LLP), minor spelling mistakes,
-          former names, and 21-character CINs (Telangana uses TG).
+          Supports abbreviations (Pvt, Ltd, Co, LLP), spelling mistakes, former
+          names, and 21-character CINs. Telangana uses state code TG.
         </span>
         {showCharCounter && (
           <span

@@ -25,7 +25,7 @@ export function ComparisonBar({
     <div
       role="region"
       aria-label="Company comparison selection"
-      className="no-print sticky bottom-3 z-40 mt-6 rounded-2xl border border-blue-200 bg-white p-3.5 shadow-lg"
+      className="no-print sticky bottom-3 z-40 mt-5 rounded-lg border border-slate-300 bg-white px-4 py-3 shadow-md"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1">
@@ -48,7 +48,7 @@ export function ComparisonBar({
                   type="button"
                   onClick={() => onRemove(company.company_number)}
                   aria-label={`Remove ${company.name} (${company.company_number}) from comparison`}
-                  className="rounded text-slate-400 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+                  className="rounded text-slate-400 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
                 >
                   <X className="h-3 w-3" aria-hidden="true" />
                 </button>
@@ -67,14 +67,14 @@ export function ComparisonBar({
           <button
             type="button"
             onClick={onClearAll}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="h-8 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             Clear all
           </button>
           <button
             type="button"
             onClick={(e) => onOpenComparison(e.currentTarget)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-800 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-blue-600 px-3.5 text-xs font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
             <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
             Compare companies
